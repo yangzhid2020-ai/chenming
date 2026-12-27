@@ -22,8 +22,19 @@ function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');se
 for(const p of db.projects)$('#project').insertAdjacentHTML('beforeend',`<option value="${p.id}">${esc(p.name)}</option>`);
 $('#nav').innerHTML=db.meta.groups.map(g=>`<h2>${esc(g)}</h2>`+db.categories.filter(c=>c.group===g).map(c=>`<button data-category="${c.id}"><span>${esc(c.label)}</span><small>${c.rows.length}</small></button>`).join('')).join('')+`<div class="special"><button data-category="sources"><span>来源证据索引</span><small>${db.sources.length}</small></button><button data-category="originals"><span>一手菜单与报价原件</span><small>4</small></button><button data-category="archive"><span>旧报告原表备查</span><small>${db.legacyTables.length}</small></button></div>`;
 $('#footer-count').textContent=`${db.meta.categoryCount} 类 · ${db.meta.recordCount} 条结构化记录 · ${db.meta.sourceCount} 条来源索引`;
-function choose(id){current=id;page=1;sortKey='';$('#scope').value='category';history.replaceState(null,'','#'+id);document.body.classList.remove('menu-open');render();window.scrollTo({top:0,behavior:'auto'});}
-$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b)choose(b.dataset.category)});$('#menu').onclick=()=>document.body.classList.toggle('menu-open');document.addEventListener('click',e=>{if(document.body.classList.contains('menu-open')&&!e.target.closest('#sidebar,#menu'))document.body.classList.remove('menu-open')});
+function choose(id){current=id;page=1;sortKey='';$('#scope').value='category';document.body.classList.remove('menu-open');render();window.scrollTo({top:0,behavior:'auto'});}
+$('#nav').addEventListener('click',e=>{
+ const b=e.target.closest('[data-category]');
+ if(!b)return;
+ const id=b.dataset.category;
+ history.replaceState(null,'','#'+id);
+ choose(id);
+});
+$('#menu').onclick=()=>document.body.classList.toggle('menu-open');document.addEventListener('click',e=>{if(document.body.classList.contains('menu-open')&&!e.target.closest('#sidebar,#menu'))document.body.classList.remove('menu-open')});
+window.addEventListener('hashchange',()=>{
+ const id=location.hash.slice(1);
+ choose(categoryMap.has(id)||special.includes(id)?id:'projects');
+});
 function matches(r){const q=$('#search').value.trim().toLowerCase();return(!$('#project').value||r.projects?.includes($('#project').value))&&(!$('#kind').value||r.kind===$('#kind').value)&&(!q||JSON.stringify({...r,projectNames:(r.projects||[]).map(p=>projectMap.get(p)?.name)}).toLowerCase().includes(q))}
 function columnsFor(c){return c.columns.slice(0,6)}
 function rowMeta(r){return `<div class="row-meta"><span>${esc(r.id)}</span><span>· ${esc(kinds[r.kind]||r.kind)}</span></div>`}
